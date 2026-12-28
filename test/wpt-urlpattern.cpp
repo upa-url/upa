@@ -148,6 +148,37 @@ TEST_SUITE("urlpattern-empty-regexp-group") {
 }
 
 // -----------------------------------------------------------------------------
+// https://github.com/web-platform-tests/wpt/blob/master/urlpattern/urlpattern-should-match-percent-encoded-username-and-password.html
+
+TEST_SUITE("urlpattern-should-match-percent-encoded-username-and-password") {
+    TEST_CASE("test() should match the percent-encoded username") {
+        upa::urlpattern_init init;
+        init.username = "%61";
+        CHECK(urlpattern{ init }.test("https://%61@example.com/"));
+        init.username = "a";
+        CHECK_FALSE(urlpattern{ init }.test("https://%61@example.com/"));
+
+    }
+    TEST_CASE("test() should match the percent-encoded password") {
+        upa::urlpattern_init init;
+        init.password = "%62";
+        CHECK(urlpattern{ init }.test("https://:%62@example.com/"));
+        init.password = "b";
+        CHECK_FALSE(urlpattern{ init }.test("https://:%62@example.com/"));
+    }
+    TEST_CASE("exec() should return the percent-encoded username and password") {
+        upa::urlpattern_init init;
+        init.username = "*";
+        init.password = "*";
+        urlpattern urlp{ init };
+        auto result = urlp.exec("https://%61:%62@example.com/");
+        REQUIRE(result.has_value());
+        CHECK_EQ(result->username.input, "%61");
+        CHECK_EQ(result->password.input, "%62");
+    }
+}
+
+// -----------------------------------------------------------------------------
 // https://github.com/web-platform-tests/wpt/blob/master/urlpattern/resources/urlpattern-hasregexpgroups-tests.js
 
 template <class T>
